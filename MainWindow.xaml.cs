@@ -285,9 +285,16 @@ public partial class MainWindow : Window
 
             StatusText.Text = "扫码成功";
 
-            if (AutoCopyCheck.IsChecked == true)
+            var shouldPaste = AutoPasteCheck.IsChecked == true;
+            var shouldCopy = AutoCopyCheck.IsChecked == true || shouldPaste;
+            if (shouldCopy)
             {
                 try { System.Windows.Clipboard.SetText(text); } catch { /* clipboard busy */ }
+            }
+
+            if (shouldPaste)
+            {
+                try { SendKeys.SendWait("^v"); } catch { /* ignore if focus not ready */ }
             }
 
             if (PlaySoundCheck.IsChecked == true)
@@ -297,7 +304,10 @@ public partial class MainWindow : Window
 
             try
             {
-                _trayIcon.ShowBalloonTip(1000, "扫码成功", text.Length > 60 ? text[..60] + "..." : text, ToolTipIcon.Info);
+                if (!IsVisible || WindowState == WindowState.Minimized)
+                {
+                    _trayIcon.ShowBalloonTip(1000, "扫码成功", text.Length > 60 ? text[..60] + "..." : text, ToolTipIcon.Info);
+                }
             }
             catch { /* ignore if tray disposed */ }
         });
